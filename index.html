@@ -1,0 +1,3096 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Maux OS — O Sistema Operacional de IA da AGR Botelho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================
+   RESET & BASE
+   ============================================ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg-primary: #0a0a0f;
+  --bg-secondary: #111118;
+  --bg-card: rgba(255,255,255,0.03);
+  --bg-card-hover: rgba(255,255,255,0.06);
+  --glass: rgba(255,255,255,0.05);
+  --glass-border: rgba(255,255,255,0.08);
+  --accent-blue: #3b82f6;
+  --accent-blue-glow: rgba(59,130,246,0.3);
+  --accent-green: #10b981;
+  --accent-green-glow: rgba(16,185,129,0.3);
+  --accent-purple: #8b5cf6;
+  --accent-orange: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-cyan: #06b6d4;
+  --text-primary: #f0f0f5;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --gradient-blue: linear-gradient(135deg, #3b82f6, #06b6d4);
+  --gradient-green: linear-gradient(135deg, #10b981, #059669);
+  --gradient-purple: linear-gradient(135deg, #8b5cf6, #6366f1);
+  --gradient-warm: linear-gradient(135deg, #f59e0b, #ef4444);
+  --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 24px;
+  --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.5);
+  --shadow-glow-blue: 0 0 40px rgba(59,130,246,0.15);
+  --shadow-glow-green: 0 0 40px rgba(16,185,129,0.15);
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+}
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================
+   NAVIGATION
+   ============================================ */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(10,10,15,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--glass-border);
+  transition: all 0.3s ease;
+}
+
+nav.scrolled {
+  background: rgba(10,10,15,0.95);
+  box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+}
+
+.nav-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+
+.nav-logo .logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--gradient-blue);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+}
+
+.nav-links {
+  display: flex;
+  gap: 0.25rem;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text-secondary);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  transition: all 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--text-primary);
+  background: var(--glass);
+}
+
+.nav-links a.active {
+  color: var(--accent-blue);
+  background: rgba(59,130,246,0.1);
+}
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.hamburger span {
+  width: 24px;
+  height: 2px;
+  background: var(--text-primary);
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+@media (max-width: 900px) {
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    background: rgba(10,10,15,0.98);
+    padding: 1rem;
+    border-bottom: 1px solid var(--glass-border);
+  }
+}
+
+/* ============================================
+   SECTIONS COMMON
+   ============================================ */
+section {
+  padding: 6rem 2rem;
+  position: relative;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.section-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.35rem 1rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 1.5rem;
+  background: rgba(59,130,246,0.1);
+  color: var(--accent-blue);
+  border: 1px solid rgba(59,130,246,0.2);
+}
+
+.section-badge.green {
+  background: rgba(16,185,129,0.1);
+  color: var(--accent-green);
+  border-color: rgba(16,185,129,0.2);
+}
+
+.section-badge.purple {
+  background: rgba(139,92,246,0.1);
+  color: var(--accent-purple);
+  border-color: rgba(139,92,246,0.2);
+}
+
+.section-badge.orange {
+  background: rgba(245,158,11,0.1);
+  color: var(--accent-orange);
+  border-color: rgba(245,158,11,0.2);
+}
+
+.section-title {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin-bottom: 1rem;
+}
+
+.section-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  max-width: 650px;
+  line-height: 1.7;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+.fade-in {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fade-in-left {
+  opacity: 0;
+  transform: translateX(-40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fade-in-right {
+  opacity: 0;
+  transform: translateX(40px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.scale-in {
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.scale-in.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(59,130,246,0.2); }
+  50% { box-shadow: 0 0 40px rgba(59,130,246,0.4); }
+}
+
+@keyframes gradient-shift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+#hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding-top: 64px;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(ellipse at 30% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+              radial-gradient(ellipse at 70% 60%, rgba(16,185,129,0.06) 0%, transparent 50%),
+              radial-gradient(ellipse at 50% 80%, rgba(139,92,246,0.05) 0%, transparent 50%);
+  animation: gradient-shift 15s ease infinite;
+  background-size: 200% 200%;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 70%);
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.4;
+  animation: float 8s ease-in-out infinite;
+}
+
+.hero-orb-1 {
+  width: 400px;
+  height: 400px;
+  background: var(--accent-blue);
+  top: 10%;
+  left: 15%;
+  opacity: 0.08;
+}
+
+.hero-orb-2 {
+  width: 300px;
+  height: 300px;
+  background: var(--accent-green);
+  bottom: 20%;
+  right: 10%;
+  opacity: 0.06;
+  animation-delay: -3s;
+}
+
+.hero-orb-3 {
+  width: 200px;
+  height: 200px;
+  background: var(--accent-purple);
+  top: 50%;
+  right: 30%;
+  opacity: 0.05;
+  animation-delay: -5s;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 900px;
+  padding: 2rem;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.5rem 1.25rem;
+  border-radius: 100px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 2rem;
+  background: rgba(16,185,129,0.1);
+  color: var(--accent-green);
+  border: 1px solid rgba(16,185,129,0.25);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+.hero-badge .dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent-green);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin-bottom: 1.5rem;
+}
+
+.hero-title .highlight {
+  background: var(--gradient-blue);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-tagline {
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  color: var(--text-secondary);
+  margin-bottom: 3rem;
+  line-height: 1.7;
+  max-width: 700px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 3rem;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+}
+
+.hero-stat {
+  text-align: center;
+}
+
+.hero-stat-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  background: var(--gradient-blue);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1.2;
+}
+
+.hero-stat-value.green {
+  background: var(--gradient-green);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-top: 0.25rem;
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 0.85rem 2rem;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: all 0.3s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--gradient-blue);
+  color: white;
+  box-shadow: 0 4px 15px rgba(59,130,246,0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(59,130,246,0.4);
+}
+
+.btn-secondary {
+  background: var(--glass);
+  color: var(--text-primary);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+}
+
+.btn-secondary:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(255,255,255,0.15);
+  transform: translateY(-2px);
+}
+
+/* ============================================
+   PROBLEMS SECTION
+   ============================================ */
+#problemas {
+  background: var(--bg-secondary);
+}
+
+.problems-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-top: 3rem;
+}
+
+.problem-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.75rem;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.problem-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--gradient-warm);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.problem-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(239,68,68,0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+}
+
+.problem-card:hover::before {
+  opacity: 1;
+}
+
+.problem-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(239,68,68,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  margin-bottom: 1rem;
+}
+
+.problem-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.problem-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ============================================
+   SOLUTION SECTION
+   ============================================ */
+#solucao {
+  position: relative;
+}
+
+.solution-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem;
+  align-items: center;
+  margin-top: 3rem;
+}
+
+@media (max-width: 900px) {
+  .solution-grid { grid-template-columns: 1fr; }
+}
+
+.solution-text h3 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.solution-text p {
+  color: var(--text-secondary);
+  margin-bottom: 1.5rem;
+  line-height: 1.7;
+}
+
+.solution-features {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.solution-feature {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  transition: all 0.3s;
+}
+
+.solution-feature:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(59,130,246,0.2);
+}
+
+.solution-feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.solution-feature-icon.blue { background: rgba(59,130,246,0.15); }
+.solution-feature-icon.green { background: rgba(16,185,129,0.15); }
+.solution-feature-icon.purple { background: rgba(139,92,246,0.15); }
+
+.solution-feature h4 {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.solution-feature p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0;
+}
+
+/* Solution Diagram */
+.solution-diagram {
+  position: relative;
+  padding: 2rem;
+}
+
+.diagram-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+
+.diagram-center {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: var(--gradient-blue);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 2rem;
+  box-shadow: 0 0 60px rgba(59,130,246,0.3);
+  position: relative;
+  z-index: 2;
+}
+
+.diagram-center span:first-child {
+  font-size: 1.5rem;
+}
+
+.diagram-center span:last-child {
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.diagram-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px dashed rgba(59,130,246,0.2);
+  border-radius: 50%;
+  animation: spin-slow 60s linear infinite;
+}
+
+.diagram-ring-1 { width: 200px; height: 200px; }
+.diagram-ring-2 { width: 300px; height: 300px; animation-direction: reverse; animation-duration: 90s; }
+
+.diagram-nodes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+.diagram-node {
+  text-align: center;
+  padding: 1rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: all 0.3s;
+}
+
+.diagram-node:hover {
+  background: rgba(59,130,246,0.08);
+  border-color: rgba(59,130,246,0.2);
+  transform: scale(1.05);
+}
+
+.diagram-node-icon {
+  font-size: 1.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.diagram-node-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ============================================
+   ARCHITECTURE SECTION
+   ============================================ */
+#arquitetura {
+  background: var(--bg-secondary);
+}
+
+.arch-diagram {
+  margin-top: 3rem;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 3rem 2rem;
+  overflow-x: auto;
+}
+
+.arch-layers {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  min-width: 700px;
+}
+
+.arch-layer {
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: relative;
+}
+
+.arch-layer-label {
+  position: absolute;
+  top: -10px;
+  left: 1.5rem;
+  background: var(--bg-secondary);
+  padding: 0 0.75rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent-blue);
+}
+
+.arch-layer.input {
+  border: 1px solid rgba(6,182,212,0.2);
+  background: rgba(6,182,212,0.03);
+}
+
+.arch-layer.input .arch-layer-label { color: var(--accent-cyan); }
+
+.arch-layer.orchestration {
+  border: 1px solid rgba(59,130,246,0.2);
+  background: rgba(59,130,246,0.03);
+}
+
+.arch-layer.processing {
+  border: 1px solid rgba(139,92,246,0.2);
+  background: rgba(139,92,246,0.03);
+}
+
+.arch-layer.processing .arch-layer-label { color: var(--accent-purple); }
+
+.arch-layer.agents {
+  border: 1px solid rgba(16,185,129,0.2);
+  background: rgba(16,185,129,0.03);
+}
+
+.arch-layer.agents .arch-layer-label { color: var(--accent-green); }
+
+.arch-layer.output {
+  border: 1px solid rgba(245,158,11,0.2);
+  background: rgba(245,158,11,0.03);
+}
+
+.arch-layer.output .arch-layer-label { color: var(--accent-orange); }
+
+.arch-items {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+.arch-item {
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  font-size: 0.8rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.arch-item:hover {
+  background: rgba(255,255,255,0.08);
+  transform: translateY(-2px);
+}
+
+.arch-item .arch-icon {
+  font-size: 1rem;
+}
+
+.arch-arrows {
+  display: flex;
+  justify-content: center;
+  margin: -0.5rem 0;
+}
+
+.arch-arrow {
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  animation: float 2s ease-in-out infinite;
+}
+
+/* LLM Chain */
+.llm-chain {
+  margin-top: 3rem;
+}
+
+.llm-chain h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.llm-tiers {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.llm-tier {
+  flex: 1;
+  min-width: 180px;
+  max-width: 220px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  text-align: center;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+
+.llm-tier:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.llm-tier-badge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  display: inline-block;
+}
+
+.llm-tier.t1 { border-color: rgba(34,197,94,0.3); }
+.llm-tier.t1 .llm-tier-badge { background: rgba(34,197,94,0.15); color: #22c55e; }
+.llm-tier.t2 { border-color: rgba(6,182,212,0.3); }
+.llm-tier.t2 .llm-tier-badge { background: rgba(6,182,212,0.15); color: var(--accent-cyan); }
+.llm-tier.t3 { border-color: rgba(59,130,246,0.3); }
+.llm-tier.t3 .llm-tier-badge { background: rgba(59,130,246,0.15); color: var(--accent-blue); }
+.llm-tier.t4 { border-color: rgba(139,92,246,0.3); }
+.llm-tier.t4 .llm-tier-badge { background: rgba(139,92,246,0.15); color: var(--accent-purple); }
+.llm-tier.t5 { border-color: rgba(245,158,11,0.3); }
+.llm-tier.t5 .llm-tier-badge { background: rgba(245,158,11,0.15); color: var(--accent-orange); }
+
+.llm-tier-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.llm-tier-price {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.llm-tier-use {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+/* ============================================
+   CAPABILITIES SECTION
+   ============================================ */
+#capacidades {
+  position: relative;
+}
+
+.capabilities-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.capability-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: all 0.4s ease;
+  cursor: pointer;
+}
+
+.capability-card:hover {
+  border-color: rgba(59,130,246,0.3);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow-blue);
+}
+
+.capability-card-header {
+  padding: 1.75rem 1.75rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.capability-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+.capability-icon.blue { background: rgba(59,130,246,0.15); }
+.capability-icon.green { background: rgba(16,185,129,0.15); }
+.capability-icon.purple { background: rgba(139,92,246,0.15); }
+.capability-icon.orange { background: rgba(245,158,11,0.15); }
+.capability-icon.cyan { background: rgba(6,182,212,0.15); }
+.capability-icon.red { background: rgba(239,68,68,0.15); }
+
+.capability-card-header h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.capability-agent {
+  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  color: var(--accent-blue);
+  background: rgba(59,130,246,0.1);
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.capability-card-body {
+  padding: 0 1.75rem 1.75rem;
+}
+
+.capability-card-body p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.capability-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.capability-features li {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.capability-features li::before {
+  content: '✓';
+  color: var(--accent-green);
+  font-weight: 700;
+  font-size: 0.75rem;
+}
+
+/* ============================================
+   USE CASES SECTION
+   ============================================ */
+#casos {
+  background: var(--bg-secondary);
+}
+
+.cases-grid {
+  display: grid;
+  gap: 2rem;
+  margin-top: 3rem;
+}
+
+.case-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.case-card:hover {
+  border-color: rgba(59,130,246,0.2);
+  box-shadow: var(--shadow-lg);
+}
+
+@media (max-width: 768px) {
+  .case-card { grid-template-columns: 1fr; }
+}
+
+.case-before-after {
+  display: flex;
+  gap: 1rem;
+}
+
+.case-before, .case-after {
+  flex: 1;
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+}
+
+.case-before {
+  background: rgba(239,68,68,0.05);
+  border: 1px solid rgba(239,68,68,0.15);
+}
+
+.case-after {
+  background: rgba(16,185,129,0.05);
+  border: 1px solid rgba(16,185,129,0.15);
+}
+
+.case-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 0.75rem;
+}
+
+.case-before .case-label { color: var(--accent-red); }
+.case-after .case-label { color: var(--accent-green); }
+
+.case-metric {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 0.25rem;
+}
+
+.case-before .case-metric { color: var(--accent-red); }
+.case-after .case-metric { color: var(--accent-green); }
+
+.case-metric-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.case-info h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.case-info p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.case-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: rgba(59,130,246,0.1);
+  color: var(--accent-blue);
+  border: 1px solid rgba(59,130,246,0.2);
+}
+
+/* ============================================
+   ROADMAP SECTION
+   ============================================ */
+#roadmap {
+  position: relative;
+}
+
+.roadmap-timeline {
+  margin-top: 3rem;
+  position: relative;
+  padding-left: 2rem;
+}
+
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 15px;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--accent-blue), var(--accent-green), var(--accent-purple));
+  border-radius: 2px;
+}
+
+.roadmap-item {
+  position: relative;
+  padding: 0 0 2.5rem 2rem;
+}
+
+.roadmap-item:last-child { padding-bottom: 0; }
+
+.roadmap-dot {
+  position: absolute;
+  left: -2rem;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 3px solid;
+  background: var(--bg-primary);
+  z-index: 2;
+}
+
+.roadmap-item.done .roadmap-dot {
+  border-color: var(--accent-green);
+  background: var(--accent-green);
+  box-shadow: 0 0 12px rgba(16,185,129,0.4);
+}
+
+.roadmap-item.progress .roadmap-dot {
+  border-color: var(--accent-blue);
+  background: var(--accent-blue);
+  box-shadow: 0 0 12px rgba(59,130,246,0.4);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.roadmap-item.planned .roadmap-dot {
+  border-color: var(--text-muted);
+}
+
+.roadmap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  transition: all 0.3s;
+}
+
+.roadmap-card:hover {
+  background: var(--bg-card-hover);
+  transform: translateX(4px);
+}
+
+.roadmap-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0.2rem 0.6rem;
+  border-radius: 100px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.75rem;
+}
+
+.roadmap-item.done .roadmap-status {
+  background: rgba(16,185,129,0.15);
+  color: var(--accent-green);
+}
+
+.roadmap-item.progress .roadmap-status {
+  background: rgba(59,130,246,0.15);
+  color: var(--accent-blue);
+}
+
+.roadmap-item.planned .roadmap-status {
+  background: rgba(107,114,128,0.15);
+  color: var(--text-muted);
+}
+
+.roadmap-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.roadmap-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.roadmap-tags {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+
+.roadmap-tag {
+  font-size: 0.65rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+/* ============================================
+   ROI SECTION
+   ============================================ */
+#roi {
+  background: var(--bg-secondary);
+}
+
+.roi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.roi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  text-align: center;
+  transition: all 0.3s;
+}
+
+.roi-card:hover {
+  border-color: rgba(16,185,129,0.3);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-glow-green);
+}
+
+.roi-card-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+.roi-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  margin-bottom: 0.25rem;
+}
+
+.roi-value.green {
+  color: var(--accent-green);
+}
+
+.roi-value.blue {
+  color: var(--accent-blue);
+}
+
+.roi-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.roi-detail {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* Cost comparison */
+.cost-comparison {
+  margin-top: 3rem;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 2.5rem;
+}
+
+.cost-comparison h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.cost-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.cost-bar-item {
+  display: grid;
+  grid-template-columns: 140px 1fr 80px;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .cost-bar-item {
+    grid-template-columns: 1fr;
+  }
+}
+
+.cost-bar-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.cost-bar-track {
+  height: 32px;
+  background: rgba(255,255,255,0.03);
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.cost-bar-fill {
+  height: 100%;
+  border-radius: 8px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition: width 1.5s ease;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: white;
+  width: 0;
+}
+
+.cost-bar-fill.before {
+  background: linear-gradient(135deg, #ef4444, #f59e0b);
+}
+
+.cost-bar-fill.after {
+  background: var(--gradient-green);
+}
+
+.cost-bar-value {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+/* ============================================
+   SECURITY SECTION
+   ============================================ */
+#seguranca {
+  position: relative;
+}
+
+.security-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+}
+
+.security-card {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  transition: all 0.3s;
+}
+
+.security-card:hover {
+  border-color: rgba(16,185,129,0.3);
+  background: var(--bg-card-hover);
+}
+
+.security-card-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.security-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(16,185,129,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+}
+
+.security-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.security-card p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ============================================
+   CTA SECTION
+   ============================================ */
+#cta {
+  background: var(--bg-secondary);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+#cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(59,130,246,0.08), transparent 70%);
+}
+
+.cta-content {
+  position: relative;
+  z-index: 2;
+}
+
+.cta-title {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  margin-bottom: 1rem;
+}
+
+.cta-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 2.5rem;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.cta-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.5rem;
+  margin-top: 3rem;
+  text-align: left;
+}
+
+.cta-step {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: relative;
+  transition: all 0.3s;
+}
+
+.cta-step:hover {
+  border-color: rgba(59,130,246,0.3);
+  transform: translateY(-2px);
+}
+
+.cta-step-number {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--gradient-blue);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.cta-step h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.cta-step p {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* ============================================
+   AGENTS MAP SECTION
+   ============================================ */
+.agents-map {
+  margin-top: 3rem;
+}
+
+.agents-categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.agent-category {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.agent-category h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.agent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.agent-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: all 0.2s;
+  font-size: 0.8rem;
+}
+
+.agent-chip:hover {
+  background: rgba(59,130,246,0.06);
+  border-color: rgba(59,130,246,0.15);
+}
+
+.agent-chip-name {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.72rem;
+  color: var(--accent-blue);
+}
+
+.agent-chip-role {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+footer {
+  padding: 3rem 2rem;
+  text-align: center;
+  border-top: 1px solid var(--glass-border);
+}
+
+.footer-logo {
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 0.5rem;
+}
+
+.footer-company {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.footer-cnpj {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.footer-year {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-top: 1rem;
+}
+
+/* ============================================
+   COUNTER ANIMATION
+   ============================================ */
+.counter {
+  display: inline;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 600px) {
+  section { padding: 4rem 1.25rem; }
+  .hero-stats { gap: 1.5rem; }
+  .hero-stat-value { font-size: 2rem; }
+  .capabilities-grid { grid-template-columns: 1fr; }
+  .cost-comparison { padding: 1.5rem; }
+  .arch-diagram { padding: 1.5rem 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     NAVIGATION
+     ============================================ -->
+<nav id="mainNav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="logo-icon">⚡</div>
+      Maux OS
+    </div>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#hero">Início</a></li>
+      <li><a href="#problemas">Problema</a></li>
+      <li><a href="#solucao">Solução</a></li>
+      <li><a href="#arquitetura">Arquitetura</a></li>
+      <li><a href="#capacidades">Capacidades</a></li>
+      <li><a href="#casos">Casos de Uso</a></li>
+      <li><a href="#roadmap">Roadmap</a></li>
+      <li><a href="#roi">ROI</a></li>
+      <li><a href="#seguranca">Segurança</a></li>
+      <li><a href="#cta">Próximos Passos</a></li>
+    </ul>
+    <div class="hamburger" id="hamburger" onclick="document.getElementById('navLinks').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============================================
+     HERO
+     ============================================ -->
+<section id="hero">
+  <div class="hero-bg">
+    <div class="hero-grid"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="hero-orb hero-orb-3"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <span class="dot"></span>
+      Sistema Operacional Ativo — 24/7
+    </div>
+    <h1 class="hero-title">
+      <span class="highlight">Maux OS</span><br>
+      O Sistema Nervoso da<br>AGR Botelho
+    </h1>
+    <p class="hero-tagline">
+      Inteligência artificial integrada à operação da sua construtora.
+      27 agentes especializados trabalhando em paralelo — cotação, obra,
+      financeiro, jurídico e compliance — tudo automatizado, 24 horas por dia.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value"><span class="counter" data-target="27">0</span>+</div>
+        <div class="hero-stat-label">Agentes IA</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value green">24/7</div>
+        <div class="hero-stat-label">Disponibilidade</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value"><span class="counter" data-target="5">0</span></div>
+        <div class="hero-stat-label">Canais Integrados</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value green">-70%</div>
+        <div class="hero-stat-label">Custo Operacional IA</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <a href="#capacidades" class="btn btn-primary">Ver Capacidades →</a>
+      <a href="#arquitetura" class="btn btn-secondary">Arquitetura Técnica</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     PROBLEMAS
+     ============================================ -->
+<section id="problemas">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge orange">⚠ Diagnóstico</span>
+      <h2 class="section-title">As dores de uma construtora em 2026</h2>
+      <p class="section-subtitle">
+        Processos manuais, informação descentralizada e decisões sem dados —
+        o cenário comum de construtoras que ainda não adotaram inteligência artificial.
+      </p>
+    </div>
+    <div class="problems-grid">
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📋</div>
+        <h3>Cotação Manual de Materiais</h3>
+        <p>Horas ao telefone e e-mail com fornecedores, sem histórico consolidado, sem comparação automática com SINAPI e sem rastreabilidade das decisões de compra.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">🏗️</div>
+        <h3>Controle de Obra Fragmentado</h3>
+        <p>Planilhas Excel desconectadas, WhatsApp como canal principal de atualização, avanço físico-financeiro sem visibilidade em tempo real.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📊</div>
+        <h3>SINAPI Consultado Manualmente</h3>
+        <p>Busca manual de composições, sem alerta de revisões de tabela, comparações regionais feitas "no olho" e orçamentos que levam dias.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📄</div>
+        <h3>Contratos sem Monitoramento</h3>
+        <p>Revisão jurídica lenta e reativa, cláusulas de risco passam despercebidas, contratos de fornecedores sem análise padronizada.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">💰</div>
+        <h3>Financeiro sem Alertas</h3>
+        <p>Relatórios manuais, fluxo de caixa atualizado com atraso, sem curva ABC automatizada, desvios de orçamento descobertos tarde demais.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">📬</div>
+        <h3>Comunicação Descentralizada</h3>
+        <p>Informações espalhadas entre e-mail, WhatsApp pessoal e reuniões. Decisões perdidas, tarefas sem rastreamento, retrabalho constante.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">⚖️</div>
+        <h3>Compliance Fiscal Reativo</h3>
+        <p>Obrigações fiscais e tributárias controladas manualmente, ISS, IRRF e retenções calculadas "na mão", risco de multas por atraso.</p>
+      </div>
+      <div class="problem-card fade-in">
+        <div class="problem-icon">🔧</div>
+        <h3>Gestão de Equipe Ineficiente</h3>
+        <p>Sem onboarding padronizado, cada setor com seus próprios processos, sem hierarquia de acesso a informações e sem auditoria.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     SOLUÇÃO
+     ============================================ -->
+<section id="solucao">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge">⚡ A Solução</span>
+      <h2 class="section-title">Maux OS: Inteligência que Executa</h2>
+      <p class="section-subtitle">
+        Um sistema operacional de IA construído especificamente para a AGR Botelho.
+        Não é um chatbot — é uma equipe inteira de especialistas digitais trabalhando 24/7.
+      </p>
+    </div>
+    <div class="solution-grid">
+      <div class="solution-text fade-in-left">
+        <h3>O que torna o Maux OS diferente</h3>
+        <p>
+          Enquanto ferramentas genéricas oferecem respostas, o Maux OS executa. Cada agente
+          é especializado em um domínio — compras, engenharia, finanças, jurídico — e
+          trabalha em paralelo, colaborando como uma equipe real.
+        </p>
+        <div class="solution-features">
+          <div class="solution-feature">
+            <div class="solution-feature-icon blue">🧠</div>
+            <div>
+              <h4>Orquestração Inteligente</h4>
+              <p>ClawCore v1.0 distribui tarefas entre modelos (Groq → Haiku → Sonnet → Opus) conforme a complexidade</p>
+            </div>
+          </div>
+          <div class="solution-feature">
+            <div class="solution-feature-icon green">🔄</div>
+            <div>
+              <h4>Sempre Disponível</h4>
+              <p>Mac Mini dedicado com gateway 24/7, heartbeats automáticos e fallback local (Qwen 2.5)</p>
+            </div>
+          </div>
+          <div class="solution-feature">
+            <div class="solution-feature-icon purple">💬</div>
+            <div>
+              <h4>Multicanal Nativo</h4>
+              <p>iMessage, WhatsApp, Telegram, Discord — a equipe acessa pelo canal que preferir</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="solution-diagram fade-in-right">
+        <div class="diagram-wrapper">
+          <div class="diagram-center" style="animation: float 6s ease-in-out infinite;">
+            <span>👑</span>
+            <span>MAUX OS</span>
+          </div>
+          <div class="diagram-nodes">
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🛒</div>
+              <div class="diagram-node-label">Compras</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🏗️</div>
+              <div class="diagram-node-label">Engenharia</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">💰</div>
+              <div class="diagram-node-label">Finanças</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">⚖️</div>
+              <div class="diagram-node-label">Jurídico</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📊</div>
+              <div class="diagram-node-label">Pesquisa</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🔒</div>
+              <div class="diagram-node-label">Segurança</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📱</div>
+              <div class="diagram-node-label">WhatsApp</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">🧮</div>
+              <div class="diagram-node-label">Contábil</div>
+            </div>
+            <div class="diagram-node">
+              <div class="diagram-node-icon">📝</div>
+              <div class="diagram-node-label">Contratos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ARQUITETURA
+     ============================================ -->
+<section id="arquitetura">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge purple">🏛️ Arquitetura</span>
+      <h2 class="section-title">ClawCore v1.0 — Como Funciona</h2>
+      <p class="section-subtitle">
+        Arquitetura modular em camadas: entrada multicanal, orquestração inteligente,
+        processamento em cadeia de modelos e 27+ agentes especializados.
+      </p>
+    </div>
+
+    <div class="arch-diagram fade-in">
+      <div class="arch-layers">
+        <!-- Input Layer -->
+        <div class="arch-layer input">
+          <span class="arch-layer-label">Camada de Entrada</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">💬</span> iMessage</div>
+            <div class="arch-item"><span class="arch-icon">📱</span> WhatsApp</div>
+            <div class="arch-item"><span class="arch-icon">✈️</span> Telegram</div>
+            <div class="arch-item"><span class="arch-icon">🎮</span> Discord</div>
+            <div class="arch-item"><span class="arch-icon">🌐</span> Webchat</div>
+            <div class="arch-item"><span class="arch-icon">🔗</span> API REST</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓</span></div>
+
+        <!-- Orchestration Layer -->
+        <div class="arch-layer orchestration">
+          <span class="arch-layer-label">Orquestração — OpenClaw Gateway</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">👑</span> tales-aux (Maux Queen)</div>
+            <div class="arch-item"><span class="arch-icon">🔀</span> Routing Rules</div>
+            <div class="arch-item"><span class="arch-icon">🧠</span> LanceDB Memory</div>
+            <div class="arch-item"><span class="arch-icon">🛡️</span> Skill: dont-hack-me</div>
+            <div class="arch-item"><span class="arch-icon">🔐</span> Skill: session-guardian</div>
+            <div class="arch-item"><span class="arch-icon">💓</span> Heartbeats (Groq T1)</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓ ↑</span></div>
+
+        <!-- Processing Layer -->
+        <div class="arch-layer processing">
+          <span class="arch-layer-label">Motor de Processamento Pesado — Claude Code Max</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">⚡</span> 10 Sub-Agents Paralelos</div>
+            <div class="arch-item"><span class="arch-icon">📐</span> 1M Tokens Contexto</div>
+            <div class="arch-item"><span class="arch-icon">🔧</span> Hooks Determinísticos</div>
+            <div class="arch-item"><span class="arch-icon">📦</span> PDF / Planilhas / Código</div>
+            <div class="arch-item"><span class="arch-icon">🔍</span> Skills Auto-Discovery</div>
+            <div class="arch-item"><span class="arch-icon">💲</span> Custo Fixo ($200/mês)</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓</span></div>
+
+        <!-- Agents Layer -->
+        <div class="arch-layer agents">
+          <span class="arch-layer-label">27+ Agentes Especializados</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">🛒</span> tales-maux-compras</div>
+            <div class="arch-item"><span class="arch-icon">🏗️</span> tales-eng</div>
+            <div class="arch-item"><span class="arch-icon">💰</span> tales-finance</div>
+            <div class="arch-item"><span class="arch-icon">🔬</span> tales-research</div>
+            <div class="arch-item"><span class="arch-icon">⚖️</span> tales-advogado</div>
+            <div class="arch-item"><span class="arch-icon">🧮</span> tales-contador</div>
+            <div class="arch-item"><span class="arch-icon">📝</span> tales-reviewer</div>
+            <div class="arch-item"><span class="arch-icon">🧠</span> tales-cerebros</div>
+            <div class="arch-item"><span class="arch-icon">📐</span> tales-spec</div>
+            <div class="arch-item"><span class="arch-icon">🏢</span> tales-architect</div>
+            <div class="arch-item"><span class="arch-icon">🔒</span> tales-security</div>
+            <div class="arch-item"><span class="arch-icon">📋</span> tales-auditor</div>
+            <div class="arch-item"><span class="arch-icon">🎯</span> cau-n2-agr</div>
+            <div class="arch-item"><span class="arch-icon">+10</span> Outros agentes</div>
+          </div>
+        </div>
+
+        <div class="arch-arrows"><span class="arch-arrow">↓</span></div>
+
+        <!-- Output Layer -->
+        <div class="arch-layer output">
+          <span class="arch-layer-label">Saídas e Integrações</span>
+          <div class="arch-items">
+            <div class="arch-item"><span class="arch-icon">📄</span> PDFs / Relatórios</div>
+            <div class="arch-item"><span class="arch-icon">📊</span> Dashboard (8090)</div>
+            <div class="arch-item"><span class="arch-icon">🗄️</span> Globaltec UAU ERP</div>
+            <div class="arch-item"><span class="arch-icon">📅</span> Google Calendar</div>
+            <div class="arch-item"><span class="arch-icon">📁</span> Google Drive</div>
+            <div class="arch-item"><span class="arch-icon">🔔</span> Notificações Automáticas</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LLM Chain -->
+    <div class="llm-chain fade-in">
+      <h3>Cadeia de Modelos LLM — Custo Otimizado por Camada</h3>
+      <div class="llm-tiers">
+        <div class="llm-tier t1">
+          <div class="llm-tier-badge">T1 — Ultra Light</div>
+          <div class="llm-tier-name">Groq Llama 70B</div>
+          <div class="llm-tier-price">$0.05 / 1M tokens</div>
+          <div class="llm-tier-use">Heartbeats, health checks, tarefas triviais</div>
+        </div>
+        <div class="llm-tier t2">
+          <div class="llm-tier-badge">T2 — Rápido</div>
+          <div class="llm-tier-name">Claude Haiku</div>
+          <div class="llm-tier-price">$0.80 / 1M tokens</div>
+          <div class="llm-tier-use">Classificação, roteamento, respostas rápidas</div>
+        </div>
+        <div class="llm-tier t3">
+          <div class="llm-tier-badge">T3 — Padrão</div>
+          <div class="llm-tier-name">Claude Sonnet</div>
+          <div class="llm-tier-price">$3.00 / 1M tokens</div>
+          <div class="llm-tier-use">Conversação, análises, relatórios</div>
+        </div>
+        <div class="llm-tier t4">
+          <div class="llm-tier-badge">T4 — Pesado</div>
+          <div class="llm-tier-name">Claude Opus</div>
+          <div class="llm-tier-price">$15.00 / 1M tokens</div>
+          <div class="llm-tier-use">Raciocínio complexo, decisões estratégicas</div>
+        </div>
+        <div class="llm-tier t5">
+          <div class="llm-tier-badge">T5 — Massivo</div>
+          <div class="llm-tier-name">Claude Code Max</div>
+          <div class="llm-tier-price">$0 extra (fixo)</div>
+          <div class="llm-tier-use">PDFs, planilhas, código, processamento pesado</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CAPACIDADES
+     ============================================ -->
+<section id="capacidades">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge green">🚀 Capacidades</span>
+      <h2 class="section-title">10 Módulos para a AGR Botelho</h2>
+      <p class="section-subtitle">
+        Cada módulo é operado por um ou mais agentes especializados.
+        Todos funcionam em paralelo, colaborando quando necessário.
+      </p>
+    </div>
+    <div class="capabilities-grid">
+      <!-- 1. Procurement -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon blue">🛒</div>
+          <div>
+            <h3>Procurement Inteligente</h3>
+            <span class="capability-agent">tales-maux-compras</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Cotação automática com múltiplos fornecedores em paralelo. O agente coleta preços, compara com SINAPI e gera relatório de decisão.</p>
+          <ul class="capability-features">
+            <li>Cotação simultânea com N fornecedores</li>
+            <li>Comparação automática com tabela SINAPI</li>
+            <li>Histórico de preços e variação de mercado</li>
+            <li>Score de fornecedores baseado em performance</li>
+            <li>Alertas de oportunidade de compra</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 2. Controle de Obra -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon green">🏗️</div>
+          <div>
+            <h3>Controle de Obra em Tempo Real</h3>
+            <span class="capability-agent">tales-eng</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Acompanhamento integrado de cronograma, custos e avanço físico por etapa. Dashboard centralizado com alertas automáticos.</p>
+          <ul class="capability-features">
+            <li>Cronograma físico-financeiro automatizado</li>
+            <li>Alertas de desvio em tempo real</li>
+            <li>Dashboard interativo por obra/etapa</li>
+            <li>Registro digital de medições e avanços</li>
+            <li>Integração com memoriais e especificações</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 3. Financeiro -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon purple">💰</div>
+          <div>
+            <h3>Análise Financeira Avançada</h3>
+            <span class="capability-agent">tales-finance</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Visibilidade total de custos, fluxo de caixa e rentabilidade por obra. Relatórios prontos para bancos e investidores.</p>
+          <ul class="capability-features">
+            <li>Curva ABC de insumos automatizada</li>
+            <li>Fluxo de caixa projetado por obra</li>
+            <li>Análise de rentabilidade em tempo real</li>
+            <li>BDI calculado automaticamente</li>
+            <li>Relatórios para bancos e stakeholders</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 4. SINAPI -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon cyan">📊</div>
+          <div>
+            <h3>SINAPI e Orçamentação por IA</h3>
+            <span class="capability-agent">tales-research</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Pesquisa de composições SINAPI em linguagem natural, comparação regional e orçamentos preliminares gerados por IA.</p>
+          <ul class="capability-features">
+            <li>Consulta SINAPI em linguagem natural</li>
+            <li>Comparação regional automática</li>
+            <li>Alertas de revisão de tabela SINAPI</li>
+            <li>Orçamentos preliminares por IA</li>
+            <li>Análise de preços de insumos em tempo real</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 5. Jurídico -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon red">⚖️</div>
+          <div>
+            <h3>Revisão Jurídica Contínua</h3>
+            <span class="capability-agent">tales-advogado</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Análise automatizada de contratos com fornecedores e parceiros. Identificação de cláusulas abusivas e risco contratual pontuado.</p>
+          <ul class="capability-features">
+            <li>Análise automática de contratos</li>
+            <li>Identificação de cláusulas abusivas</li>
+            <li>Score de risco contratual</li>
+            <li>Sugestão de contrapostas</li>
+            <li>Monitoramento contínuo de prazos</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 6. Fiscal -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon orange">🧮</div>
+          <div>
+            <h3>Compliance Fiscal e Tributário</h3>
+            <span class="capability-agent">tales-contador</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Monitoramento fiscal proativo com alertas de vencimento, cálculos automáticos de retenções e análise de impacto da reforma tributária.</p>
+          <ul class="capability-features">
+            <li>Alertas de vencimentos fiscais</li>
+            <li>ISS, IRRF e retenções calculados automaticamente</li>
+            <li>Análise de impacto da reforma tributária</li>
+            <li>Guias para obrigações acessórias</li>
+            <li>Relatórios fiscais automatizados</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 7. Normas -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon blue">📚</div>
+          <div>
+            <h3>Pesquisa de Normas e Mercado</h3>
+            <span class="capability-agent">tales-research</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Consulta de normas ABNT, NBR e NR em linguagem natural. Pesquisa de preços de mercado e análise de competidores.</p>
+          <ul class="capability-features">
+            <li>ABNT, NBR, NR em linguagem natural</li>
+            <li>Preços de insumos regionais</li>
+            <li>Análise de competidores</li>
+            <li>Oportunidades de licitação (futuro)</li>
+            <li>Relatórios de mercado automatizados</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 8. CAU -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon green">👥</div>
+          <div>
+            <h3>Onboarding de Equipe — CAU v3.2</h3>
+            <span class="capability-agent">cau-n2-agr</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>Sistema de controle de acesso por hierarquia. Cada colaborador vê somente o escopo do seu setor, com auditoria completa.</p>
+          <ul class="capability-features">
+            <li>Hierarquia N1 → N2 → N3 → N4</li>
+            <li>12 setores da AGR mapeados</li>
+            <li>10 chefes de setor prontos para onboarding</li>
+            <li>Auditoria completa de acessos</li>
+            <li>Integração WhatsApp / iMessage</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 9. ERP -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon purple">🔗</div>
+          <div>
+            <h3>Integração ERP Globaltec UAU</h3>
+            <span class="capability-agent">tales-sys + tales-finance</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>API REST com 100+ endpoints documentados. Lançamentos automáticos, relatórios customizados e alertas de inconsistências.</p>
+          <ul class="capability-features">
+            <li>100+ endpoints REST mapeados</li>
+            <li>Lançamentos automáticos via IA</li>
+            <li>Relatórios customizados por demanda</li>
+            <li>Alertas de inconsistências</li>
+            <li>Sincronização bidirecional</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 10. Comunicação -->
+      <div class="capability-card fade-in">
+        <div class="capability-card-header">
+          <div class="capability-icon cyan">📡</div>
+          <div>
+            <h3>Comunicação Centralizada</h3>
+            <span class="capability-agent">tales-aux (Maux Queen)</span>
+          </div>
+        </div>
+        <div class="capability-card-body">
+          <p>WhatsApp profissional para obra, notificações por milestone, relatórios periódicos e alertas automáticos para toda a equipe.</p>
+          <ul class="capability-features">
+            <li>WhatsApp profissional para obra</li>
+            <li>Notificações automáticas por milestone</li>
+            <li>Relatórios periódicos automatizados</li>
+            <li>Alertas para fornecedores</li>
+            <li>Hub central de comunicação</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agents Map -->
+    <div class="agents-map fade-in" style="margin-top:4rem">
+      <h3 style="font-size:1.3rem;font-weight:700;margin-bottom:1.5rem">Mapa Completo de Agentes</h3>
+      <div class="agents-categories">
+        <div class="agent-category">
+          <h4>🎯 Núcleo Operacional</h4>
+          <div class="agent-list">
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-aux</span>
+              <span class="agent-chip-role">— Coordenação geral (Maux Queen)</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-sys</span>
+              <span class="agent-chip-role">— Infra, healthcheck, automações</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-architect</span>
+              <span class="agent-chip-role">— Arquitetura de soluções</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-cerebros</span>
+              <span class="agent-chip-role">— Análise estratégica multi-perspectiva</span>
+            </div>
+          </div>
+        </div>
+        <div class="agent-category">
+          <h4>🏗️ Engenharia e Obra</h4>
+          <div class="agent-list">
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-eng</span>
+              <span class="agent-chip-role">— Obra, produção, projetos técnicos</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-spec</span>
+              <span class="agent-chip-role">— Especificações técnicas</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-research</span>
+              <span class="agent-chip-role">— Pesquisa, SINAPI, normas</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-maux-compras</span>
+              <span class="agent-chip-role">— Cotação e procurement</span>
+            </div>
+          </div>
+        </div>
+        <div class="agent-category">
+          <h4>💰 Financeiro e Jurídico</h4>
+          <div class="agent-list">
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-finance</span>
+              <span class="agent-chip-role">— Análise financeira, orçamentos</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-contador</span>
+              <span class="agent-chip-role">— Fiscal, tributário</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-advogado</span>
+              <span class="agent-chip-role">— Análise jurídica de contratos</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-reviewer</span>
+              <span class="agent-chip-role">— Revisão de documentos</span>
+            </div>
+          </div>
+        </div>
+        <div class="agent-category">
+          <h4>🛡️ Segurança e Acesso</h4>
+          <div class="agent-list">
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-security</span>
+              <span class="agent-chip-role">— Segurança e auditoria</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-auditor</span>
+              <span class="agent-chip-role">— Auditoria de integridade</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">cau-n2-agr</span>
+              <span class="agent-chip-role">— Acesso N2 para equipe AGR</span>
+            </div>
+            <div class="agent-chip">
+              <span class="agent-chip-name">tales-knowledge</span>
+              <span class="agent-chip-role">— Base de conhecimento vetorial</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CASOS DE USO
+     ============================================ -->
+<section id="casos">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge green">📋 Casos de Uso</span>
+      <h2 class="section-title">Na Prática: AGR Botelho</h2>
+      <p class="section-subtitle">
+        Cenários reais de uso que demonstram o impacto direto do Maux OS
+        nas operações diárias da construtora.
+      </p>
+    </div>
+    <div class="cases-grid">
+      <!-- Caso 1: Cotação -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>Cotação de CBUQ para Pavimentação</h3>
+          <p>
+            A equipe de compras precisa cotar CBUQ (Concreto Betuminoso Usinado a Quente) com
+            5 fornecedores diferentes, comparar com a tabela SINAPI e gerar relatório com recomendação de compra.
+          </p>
+          <span class="case-tag">🛒 tales-maux-compras + tales-research</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">4h</div>
+            <div class="case-metric-label">Ligações + e-mails + planilha manual</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">15min</div>
+            <div class="case-metric-label">Cotação paralela + SINAPI + relatório PDF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 2: Contrato -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>Revisão de Contrato com Empreiteiro</h3>
+          <p>
+            Contrato de 40 páginas de um empreiteiro chega para análise.
+            O agente jurídico identifica cláusulas de risco, calcula exposição financeira
+            e sugere contra-propostas.
+          </p>
+          <span class="case-tag">⚖️ tales-advogado + tales-reviewer</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">2-3 dias</div>
+            <div class="case-metric-label">Aguardar advogado externo</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">30min</div>
+            <div class="case-metric-label">Análise completa + score de risco + sugestões</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 3: Orçamento -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>Orçamento Preliminar de Obra</h3>
+          <p>
+            Gerar orçamento preliminar para uma obra de pavimentação de 2km,
+            incluindo BDI, curva ABC e fluxo de caixa mensal estimado.
+          </p>
+          <span class="case-tag">💰 tales-finance + tales-research</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">1-2 sem</div>
+            <div class="case-metric-label">Engenheiro + planilha + revisões</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">2h</div>
+            <div class="case-metric-label">Orçamento completo com BDI e cronograma</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Caso 4: Compliance -->
+      <div class="case-card fade-in">
+        <div class="case-info">
+          <h3>Alerta de Obrigação Fiscal</h3>
+          <p>
+            O agente fiscal monitora vencimentos de ISS, IRRF e obrigações acessórias,
+            calcula automaticamente as retenções e envia alertas ao financeiro 5 dias antes do prazo.
+          </p>
+          <span class="case-tag">🧮 tales-contador</span>
+        </div>
+        <div class="case-before-after">
+          <div class="case-before">
+            <div class="case-label">❌ Antes</div>
+            <div class="case-metric">Risco</div>
+            <div class="case-metric-label">Multas por esquecimento, cálculos manuais</div>
+          </div>
+          <div class="case-after">
+            <div class="case-label">✅ Com Maux OS</div>
+            <div class="case-metric">Zero</div>
+            <div class="case-metric-label">Alertas automáticos + cálculos corretos</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ROADMAP
+     ============================================ -->
+<section id="roadmap">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge purple">🗺️ Roadmap</span>
+      <h2 class="section-title">O que já está pronto e o que vem a seguir</h2>
+      <p class="section-subtitle">
+        O Maux OS é real e já está rodando. Abaixo, o estado atual e o plano de evolução.
+      </p>
+    </div>
+    <div class="roadmap-timeline">
+      <!-- Done items -->
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluído</span>
+          <h3>OpenClaw Gateway + 27 Agentes</h3>
+          <p>Gateway rodando 24/7 no Mac Mini dedicado, 27 agentes operacionais com skills de segurança (dont-hack-me, session-guardian), LanceDB embedding memory ativa.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">OpenClaw</span>
+            <span class="roadmap-tag">Gateway</span>
+            <span class="roadmap-tag">27 agentes</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluído</span>
+          <h3>Canais de Comunicação</h3>
+          <p>iMessage, WhatsApp, Telegram e Discord integrados e funcionais. Maux acessível por qualquer canal a qualquer hora.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">iMessage</span>
+            <span class="roadmap-tag">WhatsApp</span>
+            <span class="roadmap-tag">Telegram</span>
+            <span class="roadmap-tag">Discord</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluído</span>
+          <h3>Claude Code Max — Motor de Processamento</h3>
+          <p>Claude Code Max integrado como motor pesado. Offload de tarefas complexas (PDFs, planilhas, código) com custo fixo de $200/mês. Economia de 70% no custo mensal de IA.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Claude Code</span>
+            <span class="roadmap-tag">Max 20x</span>
+            <span class="roadmap-tag">$200/mês fixo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluído</span>
+          <h3>Dashboard Maux Hub</h3>
+          <p>Painel de controle em localhost:8090, acessível remotamente via Tailscale. Monitoramento de agentes, obras e KPIs em tempo real.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Dashboard</span>
+            <span class="roadmap-tag">Tailscale</span>
+            <span class="roadmap-tag">Real-time</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item done fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">✅ Concluído</span>
+          <h3>Heartbeats Ultra-Low-Cost (Groq T1)</h3>
+          <p>Heartbeats migrados de Opus ($129/semana) para Groq Llama 70B ($2-5/mês). Redução de 97% no custo de monitoramento contínuo.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Groq</span>
+            <span class="roadmap-tag">Heartbeats</span>
+            <span class="roadmap-tag">-97% custo</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- In Progress -->
+      <div class="roadmap-item progress fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">🔄 Em Andamento</span>
+          <h3>CAU v3.2 — Onboarding da Equipe AGR</h3>
+          <p>Sistema de controle de acesso com hierarquia N1-N4. 12 setores mapeados, 10 chefes de setor identificados. Cyber Gate (HMAC + server-side auth) em implementação.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">CAU</span>
+            <span class="roadmap-tag">Onboarding</span>
+            <span class="roadmap-tag">12 setores</span>
+            <span class="roadmap-tag">Cyber Gate</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item progress fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">🔄 Em Andamento</span>
+          <h3>WhatsApp Cloud API (Meta Approval)</h3>
+          <p>Spec pronta, aguardando aprovação da Meta (~2 semanas). Permitirá WhatsApp profissional para toda a equipe de obra e fornecedores.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">WhatsApp</span>
+            <span class="roadmap-tag">Cloud API</span>
+            <span class="roadmap-tag">Meta</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Planned -->
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>Integração Globaltec UAU ERP</h3>
+          <p>API REST com 100+ endpoints mapeados. Aguardando token de acesso do time Senior para iniciar integração bidirecional.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">UAU</span>
+            <span class="roadmap-tag">ERP</span>
+            <span class="roadmap-tag">100+ endpoints</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>Budget Alerts e Controle de Custos IA</h3>
+          <p>Alertas automáticos de consumo a 50%, 75% e 100% do orçamento. Projeção inteligente de gastos por obra e por mês.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Budget</span>
+            <span class="roadmap-tag">Alertas</span>
+            <span class="roadmap-tag">Projeção</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-item planned fade-in">
+        <div class="roadmap-dot"></div>
+        <div class="roadmap-card">
+          <span class="roadmap-status">📋 Planejado</span>
+          <h3>Módulo de Licitações e Oportunidades</h3>
+          <p>Monitoramento automatizado de editais de licitação relevantes para a AGR, com análise de viabilidade e preparação de propostas por IA.</p>
+          <div class="roadmap-tags">
+            <span class="roadmap-tag">Licitações</span>
+            <span class="roadmap-tag">Editais</span>
+            <span class="roadmap-tag">IA</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     ROI
+     ============================================ -->
+<section id="roi">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge green">📈 ROI e Eficiência</span>
+      <h2 class="section-title">Números que Falam</h2>
+      <p class="section-subtitle">
+        Impacto mensurável do Maux OS nas operações da AGR Botelho —
+        economia real, eficiência comprovada.
+      </p>
+    </div>
+    <div class="roi-grid">
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">⏱️</div>
+        <div class="roi-value green">93%</div>
+        <div class="roi-label">Redução no Tempo de Cotação</div>
+        <div class="roi-detail">De 4 horas para 15 minutos por rodada de cotação com fornecedores</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">💰</div>
+        <div class="roi-value green">-70%</div>
+        <div class="roi-label">Custo Mensal de IA</div>
+        <div class="roi-detail">De $600-960/mês para $255-305/mês com arquitetura ClawCore otimizada</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">📄</div>
+        <div class="roi-value blue">96x</div>
+        <div class="roi-label">Mais Rápido na Revisão de Contratos</div>
+        <div class="roi-detail">De 2-3 dias (advogado externo) para 30 minutos com análise por IA</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">🔔</div>
+        <div class="roi-value green">Zero</div>
+        <div class="roi-label">Multas Fiscais por Esquecimento</div>
+        <div class="roi-detail">Alertas automáticos 5 dias antes de cada vencimento fiscal e tributário</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">🤖</div>
+        <div class="roi-value blue"><span class="counter" data-target="27">0</span></div>
+        <div class="roi-label">Especialistas Digitais 24/7</div>
+        <div class="roi-detail">Engenharia, compras, finanças, jurídico, fiscal, pesquisa — todos simultâneos</div>
+      </div>
+      <div class="roi-card fade-in">
+        <div class="roi-card-icon">💓</div>
+        <div class="roi-value green">-97%</div>
+        <div class="roi-label">Custo de Monitoramento</div>
+        <div class="roi-detail">Heartbeats de $129/semana para $2-5/mês com Groq Llama 70B</div>
+      </div>
+    </div>
+
+    <!-- Cost Comparison -->
+    <div class="cost-comparison fade-in">
+      <h3>Comparativo de Custo Mensal: Antes vs. Depois</h3>
+      <div class="cost-bars">
+        <div class="cost-bar-item">
+          <div class="cost-bar-label">Conversação IA</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill before" data-width="80">Opus API</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--accent-red)">$480</div>
+        </div>
+        <div class="cost-bar-item">
+          <div class="cost-bar-label" style="color:var(--accent-green)">Conversação IA</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill after" data-width="12">Sonnet</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--accent-green)">$55</div>
+        </div>
+
+        <div class="cost-bar-item">
+          <div class="cost-bar-label">Heartbeats</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill before" data-width="55">Opus</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--accent-red)">$516</div>
+        </div>
+        <div class="cost-bar-item">
+          <div class="cost-bar-label" style="color:var(--accent-green)">Heartbeats</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill after" data-width="2">Groq</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--accent-green)">$5</div>
+        </div>
+
+        <div class="cost-bar-item">
+          <div class="cost-bar-label">Processamento</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill before" data-width="40">API pay-as-you-go</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--accent-red)">$200+</div>
+        </div>
+        <div class="cost-bar-item">
+          <div class="cost-bar-label" style="color:var(--accent-green)">Processamento</div>
+          <div class="cost-bar-track">
+            <div class="cost-bar-fill after" data-width="20">Claude Code Max (fixo)</div>
+          </div>
+          <div class="cost-bar-value" style="color:var(--accent-green)">$200</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--glass-border)">
+        <div style="display:flex;justify-content:center;gap:3rem;flex-wrap:wrap">
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Total Antes</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--accent-red)">~$960/mês</div>
+          </div>
+          <div style="display:flex;align-items:center;font-size:2rem;color:var(--text-muted)">→</div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Total Depois</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--accent-green)">~$280/mês</div>
+          </div>
+          <div>
+            <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Economia</div>
+            <div style="font-size:2rem;font-weight:800;color:var(--accent-green)">$680/mês</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     SEGURANÇA
+     ============================================ -->
+<section id="seguranca">
+  <div class="container">
+    <div class="fade-in">
+      <span class="section-badge green">🔒 Segurança</span>
+      <h2 class="section-title">Dados Protegidos, Acesso Controlado</h2>
+      <p class="section-subtitle">
+        Segurança é pilar, não feature. Cada camada do Maux OS
+        foi desenhada com isolamento, auditoria e controle de acesso.
+      </p>
+    </div>
+    <div class="security-grid">
+      <div class="security-card fade-in">
+        <div class="security-card-header">
+          <div class="security-icon">🏢</div>
+          <h3>Namespace Isolation</h3>
+        </div>
+        <p>Dados das 7 empresas (AGR, CGF, Avatin, Mainu, LCM, FFX, GML) completamente isolados por namespace. Zero cross-contamination — cada empresa vê apenas seus próprios dados.</p>
+      </div>
+      <div class="security-card fade-in">
+        <div class="security-card-header">
+          <div class="security-icon">🛡️</div>
+          <h3>Skills de Segurança Ativas</h3>
+        </div>
+        <p>Skill "dont-hack-me" e "session-guardian" rodando em todos os 27 agentes. Proteção contra prompt injection, session hijacking e tentativas de exfiltração de dados.</p>
+      </div>
+      <div class="security-card fade-in">
+        <div class="security-card-header">
+          <div class="security-icon">🔐</div>
+          <h3>CAU — Controle de Acesso</h3>
+        </div>
+        <p>Hierarquia de 4 níveis (N1→N4) com cada colaborador limitado ao escopo do seu setor. Auditoria completa de todos os acessos e ações.</p>
+      </div>
+      <div class="security-card fade-in">
+        <div class="security-card-header">
+          <div class="security-icon">🚧</div>
+          <h3>Cyber Gate (Em Implementação)</h3>
+        </div>
+        <p>Autenticação HMAC + delegação server-side + eliminação de shared secrets. 3 bloqueantes de segurança em resolução para fechar a superfície de ataque.</p>
+      </div>
+      <div class="security-card fade-in">
+        <div class="security-card-header">
+          <div class="security-icon">👤</div>
+          <h3>Gate Humano Obrigatório</h3>
+        </div>
+        <p>Nenhuma ação com consequência real (e-mail, mensagem, lançamento financeiro) é executada sem aprovação explícita de Tales. IA sugere, humano decide.</p>
+      </div>
+      <div class="security-card fade-in">
+        <div class="security-card-header">
+          <div class="security-icon">📋</div>
+          <h3>Auditoria Contínua</h3>
+        </div>
+        <p>Agentes tales-security e tales-auditor monitoram integridade de arquivos, configurações e acessos. Logs completos de todas as operações do sistema.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     CTA
+     ============================================ -->
+<section id="cta">
+  <div class="container cta-content">
+    <div class="fade-in">
+      <span class="section-badge">🎯 Próximos Passos</span>
+      <h2 class="cta-title">O Maux OS já está rodando.<br>A AGR Botelho está pronta?</h2>
+      <p class="cta-subtitle">
+        O sistema está ativo, os agentes estão operacionais. O próximo passo é
+        conectar a equipe e integrar com o ERP para desbloquear o potencial completo.
+      </p>
+    </div>
+    <div class="cta-steps fade-in">
+      <div class="cta-step">
+        <div class="cta-step-number">1</div>
+        <h4>Onboarding CAU v3.2</h4>
+        <p>Ativar os 10 chefes de setor no sistema de acesso. Cada um com seu nível e escopo definidos. Estimativa: 1 semana.</p>
+      </div>
+      <div class="cta-step">
+        <div class="cta-step-number">2</div>
+        <h4>WhatsApp Cloud API</h4>
+        <p>Aprovar a integração com a Meta para WhatsApp profissional. Toda a equipe de obra com acesso direto à Maux pelo WhatsApp.</p>
+      </div>
+      <div class="cta-step">
+        <div class="cta-step-number">3</div>
+        <h4>Integração UAU ERP</h4>
+        <p>Conectar o Globaltec UAU com o Maux OS. Lançamentos automáticos, relatórios por IA e alertas de inconsistências. Precisa do token Senior.</p>
+      </div>
+      <div class="cta-step">
+        <div class="cta-step-number">4</div>
+        <h4>Cyber Gate — Segurança Final</h4>
+        <p>Fechar os 3 bloqueantes de segurança: HMAC, delegação server-side e eliminação de shared secrets. Sistema pronto para produção completa.</p>
+      </div>
+    </div>
+    <div style="margin-top:3rem" class="fade-in">
+      <a href="#hero" class="btn btn-primary" style="font-size:1.1rem;padding:1rem 2.5rem">
+        ⚡ Maux OS — Ativo e Operacional
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================
+     FOOTER
+     ============================================ -->
+<footer>
+  <div class="footer-logo">⚡ Maux OS</div>
+  <div class="footer-company">AGR Botelho Engenharia LTDA</div>
+  <div class="footer-company">R. Juiz Achilles Velloso, 160, Sala 09 — Estoril, BH/MG</div>
+  <div class="footer-cnpj">CNPJ 10.957.855/0001-69</div>
+  <div class="footer-year">Tales Maux — CEO · 2026</div>
+</footer>
+
+<!-- ============================================
+     JAVASCRIPT
+     ============================================ -->
+<script>
+(function() {
+  'use strict';
+
+  // =============================================
+  // Navigation scroll effect
+  // =============================================
+  const nav = document.getElementById('mainNav');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  const sections = document.querySelectorAll('section[id]');
+
+  window.addEventListener('scroll', function() {
+    // Nav background
+    if (window.scrollY > 50) {
+      nav.classList.add('scrolled');
+    } else {
+      nav.classList.remove('scrolled');
+    }
+
+    // Active nav link
+    let current = '';
+    sections.forEach(function(section) {
+      const sectionTop = section.offsetTop - 100;
+      if (window.scrollY >= sectionTop) {
+        current = section.getAttribute('id');
+      }
+    });
+
+    navLinks.forEach(function(link) {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === '#' + current) {
+        link.classList.add('active');
+      }
+    });
+  });
+
+  // Close mobile menu on link click
+  navLinks.forEach(function(link) {
+    link.addEventListener('click', function() {
+      document.getElementById('navLinks').classList.remove('open');
+    });
+  });
+
+  // =============================================
+  // Intersection Observer for animations
+  // =============================================
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -50px 0px'
+  };
+
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+
+        // Trigger counter animation
+        const counters = entry.target.querySelectorAll('.counter');
+        counters.forEach(animateCounter);
+
+        // Trigger cost bar animation
+        const bars = entry.target.querySelectorAll('.cost-bar-fill');
+        bars.forEach(function(bar) {
+          const width = bar.getAttribute('data-width');
+          if (width) {
+            setTimeout(function() {
+              bar.style.width = width + '%';
+            }, 300);
+          }
+        });
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.fade-in, .fade-in-left, .fade-in-right, .scale-in').forEach(function(el) {
+    observer.observe(el);
+  });
+
+  // =============================================
+  // Counter animation
+  // =============================================
+  const animatedCounters = new Set();
+
+  function animateCounter(counter) {
+    if (animatedCounters.has(counter)) return;
+    animatedCounters.add(counter);
+
+    const target = parseInt(counter.getAttribute('data-target'));
+    const duration = 2000;
+    const startTime = performance.now();
+
+    function update(currentTime) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+
+      // Easing: ease-out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = Math.round(eased * target);
+
+      counter.textContent = current;
+
+      if (progress < 1) {
+        requestAnimationFrame(update);
+      }
+    }
+
+    requestAnimationFrame(update);
+  }
+
+  // =============================================
+  // Staggered card animations
+  // =============================================
+  document.querySelectorAll('.problems-grid, .capabilities-grid, .roi-grid, .security-grid, .cases-grid').forEach(function(grid) {
+    const cards = grid.children;
+    Array.from(cards).forEach(function(card, index) {
+      card.style.transitionDelay = (index * 0.08) + 's';
+    });
+  });
+
+  // =============================================
+  // Smooth scroll for anchor links
+  // =============================================
+  document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+    anchor.addEventListener('click', function(e) {
+      e.preventDefault();
+      const target = document.querySelector(this.getAttribute('href'));
+      if (target) {
+        const offsetTop = target.offsetTop - 64;
+        window.scrollTo({
+          top: offsetTop,
+          behavior: 'smooth'
+        });
+      }
+    });
+  });
+
+  // =============================================
+  // Parallax effect on hero orbs
+  // =============================================
+  window.addEventListener('mousemove', function(e) {
+    const x = (e.clientX / window.innerWidth - 0.5) * 20;
+    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+
+    document.querySelectorAll('.hero-orb').forEach(function(orb, i) {
+      const factor = (i + 1) * 0.5;
+      orb.style.transform = 'translate(' + (x * factor) + 'px, ' + (y * factor) + 'px)';
+    });
+  });
+
+  // =============================================
+  // Capability cards expand on click (mobile)
+  // =============================================
+  if (window.innerWidth <= 768) {
+    document.querySelectorAll('.capability-card').forEach(function(card) {
+      const body = card.querySelector('.capability-card-body');
+      if (body) {
+        body.style.maxHeight = '0';
+        body.style.overflow = 'hidden';
+        body.style.transition = 'max-height 0.4s ease, padding 0.4s ease';
+        body.style.padding = '0 1.75rem';
+
+        card.querySelector('.capability-card-header').addEventListener('click', function() {
+          if (body.style.maxHeight === '0px' || body.style.maxHeight === '0') {
+            body.style.maxHeight = '500px';
+            body.style.padding = '0 1.75rem 1.75rem';
+          } else {
+            body.style.maxHeight = '0';
+            body.style.padding = '0 1.75rem';
+          }
+        });
+      }
+    });
+  }
+
+  // =============================================
+  // Animate hero on load
+  // =============================================
+  window.addEventListener('load', function() {
+    const heroContent = document.querySelector('.hero-content');
+    if (heroContent) {
+      heroContent.style.opacity = '0';
+      heroContent.style.transform = 'translateY(30px)';
+      heroContent.style.transition = 'opacity 1s ease, transform 1s ease';
+
+      setTimeout(function() {
+        heroContent.style.opacity = '1';
+        heroContent.style.transform = 'translateY(0)';
+      }, 200);
+    }
+
+    // Animate hero stat counters
+    document.querySelectorAll('#hero .counter').forEach(function(counter) {
+      setTimeout(function() {
+        animateCounter(counter);
+      }, 1200);
+    });
+  });
+
+})();
+</script>
+</body>
+</html>
