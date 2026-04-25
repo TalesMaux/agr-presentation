@@ -67,15 +67,17 @@ nav {
   left: 0;
   right: 0;
   z-index: 1000;
-  background: rgba(10,10,15,0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--glass-border);
-  transition: all 0.3s ease;
+  transition: background 0.3s ease, box-shadow 0.3s ease;
 }
 
 nav.scrolled {
-  background: rgba(10,10,15,0.95);
+  background: rgba(10,10,15,0.97);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: 0 4px 30px rgba(0,0,0,0.3);
 }
 
@@ -276,6 +278,34 @@ section {
   transform: scale(1);
 }
 
+/* ============================================
+   PERFORMANCE GUARDS (Mac Mini fan saver)
+   - Pauses infinite animations when tab is hidden,
+     when the section is offscreen, or when the user
+     requests reduced motion.
+   ============================================ */
+.anim-paused,
+.anim-paused *,
+body.tab-hidden *,
+section.offscreen * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hero-orb { display: none; }
+  .hero-bg::before { animation: none !important; }
+  nav, .btn-secondary, .diagram-wrapper {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-10px); }
@@ -350,9 +380,10 @@ section {
 .hero-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
+  filter: blur(48px);
   opacity: 0.4;
   animation: float 8s ease-in-out infinite;
+  will-change: transform;
 }
 
 .hero-orb-1 {
@@ -509,10 +540,9 @@ section {
 }
 
 .btn-secondary {
-  background: var(--glass);
+  background: rgba(255,255,255,0.06);
   color: var(--text-primary);
   border: 1px solid var(--glass-border);
-  backdrop-filter: blur(10px);
 }
 
 .btn-secondary:hover {
@@ -684,7 +714,6 @@ section {
   border-radius: var(--radius-lg);
   padding: 2.5rem;
   position: relative;
-  backdrop-filter: blur(10px);
 }
 
 .diagram-center {
@@ -2903,30 +2932,48 @@ footer {
   const navLinks = document.querySelectorAll('.nav-links a');
   const sections = document.querySelectorAll('section[id]');
 
-  window.addEventListener('scroll', function() {
-    // Nav background
-    if (window.scrollY > 50) {
-      nav.classList.add('scrolled');
-    } else {
-      nav.classList.remove('scrolled');
+  // Cache offsetTop to avoid forced reflow on every scroll event.
+  let sectionOffsets = [];
+  function recomputeSectionOffsets() {
+    sectionOffsets = Array.from(sections).map(function(s) {
+      return { id: s.getAttribute('id'), top: s.offsetTop - 100 };
+    });
+  }
+  recomputeSectionOffsets();
+  window.addEventListener('resize', recomputeSectionOffsets, { passive: true });
+
+  let scrollTicking = false;
+  let lastScrolledState = false;
+  let lastActiveId = '';
+
+  function onScrollFrame() {
+    scrollTicking = false;
+    const y = window.scrollY;
+
+    const scrolled = y > 50;
+    if (scrolled !== lastScrolledState) {
+      nav.classList.toggle('scrolled', scrolled);
+      lastScrolledState = scrolled;
     }
 
-    // Active nav link
     let current = '';
-    sections.forEach(function(section) {
-      const sectionTop = section.offsetTop - 100;
-      if (window.scrollY >= sectionTop) {
-        current = section.getAttribute('id');
-      }
-    });
+    for (let i = 0; i < sectionOffsets.length; i++) {
+      if (y >= sectionOffsets[i].top) current = sectionOffsets[i].id;
+    }
+    if (current !== lastActiveId) {
+      navLinks.forEach(function(link) {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+      lastActiveId = current;
+    }
+  }
 
-    navLinks.forEach(function(link) {
-      link.classList.remove('active');
-      if (link.getAttribute('href') === '#' + current) {
-        link.classList.add('active');
-      }
-    });
-  });
+  window.addEventListener('scroll', function() {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(onScrollFrame);
+    }
+  }, { passive: true });
 
   // Close mobile menu on link click
   navLinks.forEach(function(link) {
@@ -3029,16 +3076,59 @@ footer {
   });
 
   // =============================================
-  // Parallax effect on hero orbs
+  // Parallax effect on hero orbs (rAF-throttled,
+  // disabled when hero is offscreen, on touch
+  // devices, or when reduced motion is requested)
   // =============================================
-  window.addEventListener('mousemove', function(e) {
-    const x = (e.clientX / window.innerWidth - 0.5) * 20;
-    const y = (e.clientY / window.innerHeight - 0.5) * 20;
+  const heroSection = document.getElementById('hero');
+  const heroOrbs = document.querySelectorAll('.hero-orb');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+  let heroVisible = true;
+  let parallaxX = 0, parallaxY = 0;
+  let parallaxTicking = false;
 
-    document.querySelectorAll('.hero-orb').forEach(function(orb, i) {
+  function applyParallax() {
+    parallaxTicking = false;
+    heroOrbs.forEach(function(orb, i) {
       const factor = (i + 1) * 0.5;
-      orb.style.transform = 'translate(' + (x * factor) + 'px, ' + (y * factor) + 'px)';
+      orb.style.transform = 'translate3d(' + (parallaxX * factor) + 'px,' + (parallaxY * factor) + 'px,0)';
     });
+  }
+
+  if (heroOrbs.length && !isCoarsePointer && !reducedMotion.matches) {
+    window.addEventListener('mousemove', function(e) {
+      if (!heroVisible || document.hidden) return;
+      parallaxX = (e.clientX / window.innerWidth - 0.5) * 20;
+      parallaxY = (e.clientY / window.innerHeight - 0.5) * 20;
+      if (!parallaxTicking) {
+        parallaxTicking = true;
+        requestAnimationFrame(applyParallax);
+      }
+    }, { passive: true });
+  }
+
+  // =============================================
+  // Pause heavy animations when sections are
+  // offscreen (saves GPU/CPU on long pages).
+  // =============================================
+  if ('IntersectionObserver' in window) {
+    const offscreenObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        entry.target.classList.toggle('offscreen', !entry.isIntersecting);
+        if (entry.target === heroSection) heroVisible = entry.isIntersecting;
+      });
+    }, { rootMargin: '100px' });
+    document.querySelectorAll('section[id]').forEach(function(s) {
+      offscreenObserver.observe(s);
+    });
+  }
+
+  // =============================================
+  // Pause everything when the tab is hidden.
+  // =============================================
+  document.addEventListener('visibilitychange', function() {
+    document.body.classList.toggle('tab-hidden', document.hidden);
   });
 
   // =============================================
